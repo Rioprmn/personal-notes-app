@@ -1,0 +1,126 @@
+import { createContext, useState } from 'react';
+
+export const LanguageContext = createContext();
+
+const translations = {
+  id: {
+    appTitle: 'Catatan Pribadi',
+    login: 'Login',
+    loginSubtitle: 'Masuk ke akun Anda untuk melihat catatan',
+    register: 'Daftar Akun Baru',
+    registerSubtitle: 'Buat akun untuk mulai membuat catatan',
+    email: 'Email',
+    password: 'Password',
+    confirmPassword: 'Konfirmasi Password',
+    fullName: 'Nama Lengkap',
+    emailPlaceholder: 'Masukkan email Anda',
+    passwordPlaceholder: 'Masukkan password Anda',
+    passwordMinPlaceholder: 'Minimal 6 karakter',
+    confirmPasswordPlaceholder: 'Ketik ulang password Anda',
+    namePlaceholder: 'Masukkan nama lengkap Anda',
+    loginBtn: 'Login',
+    loginLoading: 'Sedang Login...',
+    registerBtn: 'Daftar',
+    registerLoading: 'Sedang Mendaftar...',
+    noAccount: 'Belum punya akun?',
+    hasAccount: 'Sudah punya akun?',
+    registerHere: 'Daftar di sini',
+    loginHere: 'Login di sini',
+    logout: 'Logout',
+    hello: 'Halo,',
+    addNote: 'Tambah Catatan Baru',
+    titlePlaceholder: 'Judul catatan',
+    bodyPlaceholder: 'Isi catatan',
+    addBtn: 'Tambah Catatan',
+    notesList: 'Daftar Catatan',
+    archivedList: 'Catatan Terarsip',
+    noNotes: 'Belum ada catatan. Mulai buat catatan baru!',
+    noArchived: 'Tidak ada catatan terarsip.',
+    view: 'Lihat',
+    delete: 'Hapus',
+    back: '← Kembali',
+    archive: 'Arsip',
+    unarchive: 'Batal Arsip',
+    deleteNote: 'Hapus Catatan',
+    confirmDelete: 'Hapus catatan ini?',
+    loading: 'Memuat...',
+    noteNotFound: 'Catatan tidak ditemukan',
+    registerSuccess: 'Registrasi berhasil! Silakan login',
+    passwordMismatch: 'Password tidak cocok',
+    passwordTooShort: 'Password minimal 6 karakter',
+    loginError: 'Email atau password salah',
+    registerError: 'Email sudah terdaftar atau data tidak valid',
+    titleRequired: 'Judul catatan tidak boleh kosong',
+    darkTheme: 'Tema Gelap',
+    lightTheme: 'Tema Terang',
+    langBtn: 'EN',
+  },
+  en: {
+    appTitle: 'Personal Notes',
+    login: 'Login',
+    loginSubtitle: 'Sign in to your account to view notes',
+    register: 'Create New Account',
+    registerSubtitle: 'Create an account to start taking notes',
+    email: 'Email',
+    password: 'Password',
+    confirmPassword: 'Confirm Password',
+    fullName: 'Full Name',
+    emailPlaceholder: 'Enter your email',
+    passwordPlaceholder: 'Enter your password',
+    passwordMinPlaceholder: 'Minimum 6 characters',
+    confirmPasswordPlaceholder: 'Re-enter your password',
+    namePlaceholder: 'Enter your full name',
+    loginBtn: 'Login',
+    loginLoading: 'Logging in...',
+    registerBtn: 'Register',
+    registerLoading: 'Registering...',
+    noAccount: "Don't have an account?",
+    hasAccount: 'Already have an account?',
+    registerHere: 'Register here',
+    loginHere: 'Login here',
+    logout: 'Logout',
+    hello: 'Hello,',
+    addNote: 'Add New Note',
+    titlePlaceholder: 'Note title',
+    bodyPlaceholder: 'Note content',
+    addBtn: 'Add Note',
+    notesList: 'Notes List',
+    archivedList: 'Archived Notes',
+    noNotes: 'No notes yet. Start creating a new note!',
+    noArchived: 'No archived notes.',
+    view: 'View',
+    delete: 'Delete',
+    back: '← Back',
+    archive: 'Archive',
+    unarchive: 'Unarchive',
+    deleteNote: 'Delete Note',
+    confirmDelete: 'Delete this note?',
+    loading: 'Loading...',
+    noteNotFound: 'Note not found',
+    registerSuccess: 'Registration successful! Please login',
+    passwordMismatch: 'Passwords do not match',
+    passwordTooShort: 'Password must be at least 6 characters',
+    loginError: 'Invalid email or password',
+    registerError: 'Email already registered or invalid data',
+    titleRequired: 'Note title cannot be empty',
+    darkTheme: 'Dark Theme',
+    lightTheme: 'Light Theme',
+    langBtn: 'ID',
+  },
+};
+
+export function LanguageProvider({ children }) {
+  const [lang, setLang] = useState(localStorage.getItem('lang') || 'id');
+
+  const toggleLang = () => {
+    const newLang = lang === 'id' ? 'en' : 'id';
+    setLang(newLang);
+    localStorage.setItem('lang', newLang);
+  };
+
+  return (
+    <LanguageContext.Provider value={{ lang, toggleLang, t: translations[lang] }}>
+      {children}
+    </LanguageContext.Provider>
+  );
+}
