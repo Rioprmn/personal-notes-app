@@ -1,10 +1,12 @@
 import { useEffect, useState, useContext } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { getActiveNotes, getArchivedNotes, deleteNote, addNote } from '../utils/network-data';
 import { ThemeContext } from '../contexts/ThemeContext.jsx';
 import { LanguageContext } from '../contexts/LanguageContext.jsx';
 import useInput from '../hooks/useInput';
 
-export default function HomePage({ user, onLogout, onViewNoteDetail }) {
+export default function HomePage({ user, onLogout }) {
+  const navigate = useNavigate();
   const [notes, setNotes] = useState([]);
   const [archivedNotes, setArchivedNotes] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -117,7 +119,7 @@ export default function HomePage({ user, onLogout, onViewNoteDetail }) {
             <div className="notes-grid">
               {displayedNotes.map((note) => (
                 <div key={note.id} className="note-card">
-                  <div className="note-card-body" onClick={() => onViewNoteDetail(note.id)}>
+                  <div className="note-card-body" onClick={() => navigate(`/notes/${note.id}`)}>
                     <h3>{note.title}</h3>
                     <p className="note-date">
                       {new Date(note.createdAt).toLocaleDateString('id-ID')}
@@ -125,7 +127,7 @@ export default function HomePage({ user, onLogout, onViewNoteDetail }) {
                     <p className="note-preview">{note.body}</p>
                   </div>
                   <div className="note-card-actions">
-                    <button className="btn-view" onClick={() => onViewNoteDetail(note.id)}>
+                    <button className="btn-view" onClick={() => navigate(`/notes/${note.id}`)}>
                       {t.view}
                     </button>
                     <button className="btn-delete" onClick={() => handleDelete(note.id)}>

@@ -1,10 +1,12 @@
 import { useContext, useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
 import useInput from '../hooks/useInput';
 import { register } from '../utils/network-data';
 import { ThemeContext } from '../contexts/ThemeContext.jsx';
 import { LanguageContext } from '../contexts/LanguageContext.jsx';
 
-export default function RegisterPage({ onRegisterSuccess, onSwitchToLogin }) {
+export default function RegisterPage() {
+  const navigate = useNavigate();
   const [name, onNameChange] = useInput('');
   const [email, onEmailChange] = useInput('');
   const [password, onPasswordChange] = useInput('');
@@ -38,7 +40,7 @@ export default function RegisterPage({ onRegisterSuccess, onSwitchToLogin }) {
 
     setLoading(false);
     alert(t.registerSuccess);
-    onRegisterSuccess();
+    navigate('/login');
   };
 
   return (
@@ -116,7 +118,7 @@ export default function RegisterPage({ onRegisterSuccess, onSwitchToLogin }) {
 
         <div className="auth-link">
           {t.hasAccount}{' '}
-          <button className="link-btn" onClick={onSwitchToLogin}>{t.loginHere}</button>
+          <Link to="/login" className="link-btn">{t.loginHere}</Link>
         </div>
       </div>
     </div>

@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import './App.css';
 import { getUserLogged } from './utils/network-data';
 import { ThemeProvider } from './contexts/ThemeContext.jsx';
 import { LanguageProvider } from './contexts/LanguageContext.jsx';
+import PrivateRoute from './components/PrivateRoute.jsx';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import HomePage from './pages/HomePage';
@@ -10,8 +12,6 @@ import NoteDetailPage from './pages/NoteDetailPage';
 
 function App() {
   const [user, setUser] = useState(null);
-  const [currentPage, setCurrentPage] = useState('login');
-  const [selectedNoteId, setSelectedNoteId] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -21,7 +21,6 @@ function App() {
         const { data } = await getUserLogged();
         if (data) {
           setUser(data);
-          setCurrentPage('home');
         } else {
           localStorage.removeItem('accessToken');
         }
@@ -35,24 +34,12 @@ function App() {
     const { data } = await getUserLogged();
     if (data) {
       setUser(data);
-      setCurrentPage('home');
     }
   };
 
   const handleLogout = () => {
     localStorage.removeItem('accessToken');
     setUser(null);
-    setCurrentPage('login');
-  };
-
-  const handleViewNoteDetail = (noteId) => {
-    setSelectedNoteId(noteId);
-    setCurrentPage('detail');
-  };
-
-  const handleBackToHome = () => {
-    setCurrentPage('home');
-    setSelectedNoteId(null);
   };
 
   if (loading) {
@@ -70,31 +57,32 @@ function App() {
   return (
     <ThemeProvider>
       <LanguageProvider>
-        {!user ? (
-          currentPage === 'login' ? (
-            <LoginPage
-              onLoginSuccess={handleLoginSuccess}
-              onSwitchToRegister={() => setCurrentPage('register')}
+        <BrowserRouter>
+          <Routes>
+            <Route path="/login" element={<LoginPage onLoginSuccess={handleLoginSuccess} />} />
+            <Route path="/register" element={<RegisterPage />} />
+
+            <Route
+              path="/"
+              element={
+                <PrivateRoute user={user}>
+                  <HomePage user={user} onLogout={handleLogout} />
+                </PrivateRoute>
+              }
             />
-          ) : (
-            <RegisterPage
-              onRegisterSuccess={() => setCurrentPage('login')}
-              onSwitchToLogin={() => setCurrentPage('login')}
+
+            <Route
+              path="/notes/:id"
+              element={
+                <PrivateRoute user={user}>
+                  <NoteDetailPage />
+                </PrivateRoute>
+              }
             />
-          )
-        ) : currentPage === 'detail' ? (
-          <NoteDetailPage
-            noteId={selectedNoteId}
-            onBack={handleBackToHome}
-            onNoteDeleted={handleBackToHome}
-          />
-        ) : (
-          <HomePage
-            user={user}
-            onLogout={handleLogout}
-            onViewNoteDetail={handleViewNoteDetail}
-          />
-        )}
+
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </BrowserRouter>
       </LanguageProvider>
     </ThemeProvider>
   );

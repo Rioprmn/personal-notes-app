@@ -1,9 +1,12 @@
 import { useEffect, useState, useContext } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import { getNote, deleteNote, archiveNote, unarchiveNote } from '../utils/network-data';
 import { ThemeContext } from '../contexts/ThemeContext.jsx';
 import { LanguageContext } from '../contexts/LanguageContext.jsx';
 
-export default function NoteDetailPage({ noteId, onBack, onNoteDeleted }) {
+export default function NoteDetailPage() {
+  const { id: noteId } = useParams();
+  const navigate = useNavigate();
   const [note, setNote] = useState(null);
   const [loading, setLoading] = useState(true);
   const { theme } = useContext(ThemeContext);
@@ -23,7 +26,7 @@ export default function NoteDetailPage({ noteId, onBack, onNoteDeleted }) {
   const handleDelete = async () => {
     if (confirm(t.confirmDelete)) {
       await deleteNote(noteId);
-      onNoteDeleted();
+      navigate('/');
     }
   };
 
@@ -47,7 +50,7 @@ export default function NoteDetailPage({ noteId, onBack, onNoteDeleted }) {
   if (!note) {
     return (
       <div className={`detail-page ${theme}`}>
-        <button className="btn-back" onClick={onBack}>{t.back}</button>
+        <button className="btn-back" onClick={() => navigate('/')}>{t.back}</button>
         <p className="no-notes">{t.noteNotFound}</p>
       </div>
     );
@@ -55,7 +58,7 @@ export default function NoteDetailPage({ noteId, onBack, onNoteDeleted }) {
 
   return (
     <div className={`detail-page ${theme}`}>
-      <button className="btn-back" onClick={onBack}>{t.back}</button>
+      <button className="btn-back" onClick={() => navigate('/')}>{t.back}</button>
 
       <div className="detail-content">
         <h1>{note.title}</h1>
